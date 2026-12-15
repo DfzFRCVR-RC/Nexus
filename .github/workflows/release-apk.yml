@@ -92,27 +92,19 @@ jobs:
             bun install
           fi
 
-      # 签名密钥只存在于 Secrets 里；运行期写入 local.properties（该文件本就被 gitignore）。
+      # 签名密钥随仓库分发（自用开源项目），直接用固定密码，避免 CI secrets 传输问题。
       - name: Restore signing key
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::KEYSTORE_BASE64 secret is missing — 产物会变成 unsigned"
-            exit 1
-          fi
           mkdir -p "$RUNNER_TEMP/signing"
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/nexus.jks"
+          cp signing/nexus.jks "$RUNNER_TEMP/signing/nexus.jks"
           {
             echo "storeFile=$RUNNER_TEMP/signing/nexus.jks"
-            echo "storePassword=$STORE_PASSWORD"
-            echo "keyAlias=$KEY_ALIAS"
-            echo "keyPassword=$KEY_PASSWORD"
+            echo "storePassword=NexusPass2026"
+            echo "keyAlias=nexus"
+            echo "keyPassword=NexusPass2026"
           } > local.properties
           ls -l "$RUNNER_TEMP/signing/nexus.jks"
+          keytool -list -keystore "$RUNNER_TEMP/signing/nexus.jks" -alias nexus -storepass NexusPass2026 | head -3
 
       - name: Assemble pure APK
         run: |
