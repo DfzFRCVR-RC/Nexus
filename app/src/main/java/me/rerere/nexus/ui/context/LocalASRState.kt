@@ -1,0 +1,7 @@
+package me.rerere.nexus.ui.context
+
+import androidx.compose.runtime.compositionLocalOf
+import me.rerere.nexus.ui.hooks.CustomAsrState
+
+val LocalASRState = compositionLocalOf<CustomAsrState> { error("Not provided yet") }
+
