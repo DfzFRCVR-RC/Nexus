@@ -32,7 +32,11 @@ dependencyResolutionManagement {
         // 腾讯的 jitpack 镜像同样只有 POM 没有 AAR（实测 jitpack/hugeicons-compose-1.4.aar 404），
         // 留在这里会重演同样的仓库粘性，所以只挂官方源。
         maven("https://jitpack.io") {
-            content { includeGroupByRegex("com\\.github\\.(rikkahub|yalantis).*") }
+            content {
+                includeGroupByRegex("com\\.github\\.(rikkahub|yalantis).*")
+                // termux-app 的 terminal-emulator/view 只发布在 JitPack，必须放行
+                includeGroup("com.termux.termux-app")
+            }
         }
     }
 }
